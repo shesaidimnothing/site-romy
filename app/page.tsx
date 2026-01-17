@@ -19,6 +19,7 @@ interface FallingImage {
   duration: number;
   delay: number;
   slow: boolean;
+  startOffset: number; // percentage through the animation to start at
 }
 
 interface Sparkle {
@@ -36,17 +37,19 @@ export default function Home() {
   useEffect(() => {
     setMounted(true);
     
-    // Generate initial falling images
+    // Generate initial falling images - spread across the screen immediately
     const images: FallingImage[] = [];
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 25; i++) {
+      const duration = 8 + Math.random() * 12;
       images.push({
         id: i,
         src: labubuImages[Math.floor(Math.random() * labubuImages.length)],
         left: Math.random() * 100,
         size: 60 + Math.random() * 80,
-        duration: 8 + Math.random() * 12,
-        delay: Math.random() * 10,
+        duration: duration,
+        delay: 0, // No delay - start immediately
         slow: Math.random() > 0.5,
+        startOffset: Math.random() * 100, // Start at random point in animation
       });
     }
     setFallingImages(images);
@@ -74,6 +77,7 @@ export default function Home() {
           duration: 8 + Math.random() * 12,
           delay: 0,
           slow: Math.random() > 0.5,
+          startOffset: 0, // New images start from the top
         };
         // Keep only last 30 images to prevent memory issues
         const updated = [...prev, newImage];
@@ -116,7 +120,8 @@ export default function Home() {
             width: `${img.size}px`,
             height: `${img.size}px`,
             animationDuration: `${img.duration}s`,
-            animationDelay: `${img.delay}s`,
+            // Negative delay makes animation start mid-way through
+            animationDelay: `-${(img.startOffset / 100) * img.duration}s`,
           }}
         >
           <Image
@@ -125,6 +130,7 @@ export default function Home() {
             fill
             style={{ objectFit: "contain" }}
             sizes={`${img.size}px`}
+            priority={img.id < 10}
           />
         </div>
       ))}
